@@ -14,6 +14,11 @@ fn main() -> Result<()> {
     // Включает: PP-DocLayoutV3, классификатор таблиц, SLANeXt (проводные),
     // SLANet+ (беспроводные), детектор ячеек RT-DETR и OCR.
     let structure = OARStructureBuilder::pp_structurev3()
+        .with_ocr(
+            "./models/pp-ocrv5_mobile_det.onnx",
+            "./models/cyrillic_pp-ocrv5_mobile_rec.onnx",
+            "./models/ppocrv5_cyrillic_dict.txt", // check for double .txt in your filename
+        )
         .build()
         .context("Ошибка инициализации OARStructureBuilder")?;
 
@@ -23,7 +28,8 @@ fn main() -> Result<()> {
         .set_target_width(2000)
         .set_maximum_height(3000);
 
-    let document = pdfium.load_pdf_from_file("./sample_image_tables.pdf", None)?;
+    let document = pdfium.load_pdf_from_file("./tablicy_na_russkom.pdf", None)?;
+    //let document = pdfium.load_pdf_from_file("./sample_image_tables.pdf", None)?;
 
     for (page_idx, page) in document.pages().iter().enumerate() {
         println!("=== Страница {} ===", page_idx + 1);
